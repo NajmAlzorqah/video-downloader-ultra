@@ -14,7 +14,7 @@ the same list.
 
 <p align="center">
   <a href="https://omarchyplugins.com/plugin.html?id=najmalzorqah.video-downloader-ultra"><img alt="On omarchyplugins.com" src="https://img.shields.io/badge/omarchyplugins.com-listed-000000.svg"></a>
-  <a href="https://github.com/NajmAlzorqah/video-downloader-ultra/tags"><img alt="Latest version" src="https://img.shields.io/badge/version-1.1.0-purple.svg"></a>
+  <a href="https://github.com/NajmAlzorqah/video-downloader-ultra/tags"><img alt="Latest version" src="https://img.shields.io/badge/version-1.1.1-purple.svg"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
 </p>
 
