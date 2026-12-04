@@ -22,12 +22,17 @@ There is no test, lint or typecheck infrastructure, so do not invent one. What
 exists:
 
 ```bash
-omarchy plugin validate .                          # plugin manifest and QML
-qmllint -I /usr/share/omarchy/shell Panel.qml Osd.qml
+omarchy plugin validate .                          # manifest only — does not read QML
+qmllint -I /usr/share/omarchy/shell Panel.qml Osd.qml   # syntax only — no member resolution
+tools/qml-check.sh                                 # QML gate: bare Color., alias import, Util/Style/Border
 python3 -m py_compile host/video-downloader-ultra-host
 uv run --directory tools python make-icons.py      # regenerate extension icons
 tools/perf-check.sh [--seconds 15] [--spawns 60]   # sample agent/shim RSS and CPU
 ```
+
+`qmllint` will not catch a bare `Color.` in QML, which breaks the whole widget
+and the OSD on Qt 6.12 — `tools/qml-check.sh` will. See the `Color` entry under
+Platform facts.
 
 Extension and QML edits are picked up by a reload (`chrome://extensions`) and a
 shell restart. A service-worker change needs the filename bumped — see Platform
@@ -86,6 +91,13 @@ fact rather than with more code:
   existence at those paths, not a `PATH` lookup.
 - `qs.Ui` and `qs.Commons` come from `/usr/share/omarchy/shell/`. They are not
   missing imports and not this repo's to change.
+- On Qt 6.12, `import QtQuick` unqualified shadows the `qs.Commons` `Color`
+  singleton with `QtQuick/Color 6.12`, so `Color` must always be written
+  `Commons.Color` (both QML files carry `import qs.Commons` *and*
+  `import qs.Commons as Commons` for exactly this). `Util`, `Style` and `Border`
+  have no QtQuick counterpart and stay unqualified. A bare `Color.accent` breaks
+  the whole widget and the OSD, and `qmllint` does not catch it — run
+  `tools/qml-check.sh`.
 - Stock `omarchy.osd` owns every system OSD (volume, brightness, media, monitor).
   This project drives its own `najmalzorqah.video-downloader-ultra.osd` panel kind and must never claim the
   system target or add `omarchy.clonedFrom` to the manifest.

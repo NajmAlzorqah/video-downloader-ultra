@@ -37,16 +37,19 @@ Omarchy theme via the host's read-only `theme` action).
 | `install.sh` / `uninstall.sh` | register/deregister the browser side in the ten Chromium-family profiles; install.sh writes the marker the widget reads and arms the removal watcher; uninstall.sh is marker-driven (acts on `installed.json`, not its own dir — the state-dir copy install.sh refreshes is what the watcher runs) |
 | `tools/make-icons.py` | regenerates `extension/app/icons/*.png` |
 | `tools/perf-check.sh` | samples agent/shim/quickshell RSS + CPU over a window, or counts `najmalzorqah.video-downloader-ultra.osd` "show" spawns — the measurement tool behind the OSD/theme perf fixes (see Commands) |
+| `tools/qml-check.sh` | the only gate for the Qt 6.12 `Color` trap (bare `Color.` → `Commons.Color.`), the missing `import qs.Commons as Commons` alias, and the inverse `Commons.Util/Style/Border` mistake. `qmllint` and `omarchy plugin validate` both miss all three (see Gotchas) |
 | `~/.config/omarchy/plugins/najmalzorqah.video-downloader-ultra/` | the installed clone of this repo (git-managed by `omarchy plugin add`; never edit in place — commit upstream and `omarchy plugin update`) |
 
 ## Commands
 
 There is **no test, lint, or typecheck infrastructure** — don't hunt for one.
+(`tools/qml-check.sh` is a grep gate for the QML `Color.` trap, not a linter.)
 
 ```bash
-omarchy plugin validate .                          # plugin manifest/QML validation
+omarchy plugin validate .                          # manifest only — does NOT read QML
 omarchy plugin add <git-url> --enable              # install the plugin (clones the repo)
-qmllint -I /usr/share/omarchy/shell Panel.qml Osd.qml
+qmllint -I /usr/share/omarchy/shell Panel.qml Osd.qml   # syntax only — no member resolution
+tools/qml-check.sh                                 # QML gate: bare Color., alias import, Util/Style/Border
 python3 -m py_compile host/video-downloader-ultra-host         # only host syntax check that exists
 ./install.sh                                      # browser side (widget first-click does this)
 ./uninstall.sh                                    # full cleanup, marker-driven
@@ -59,8 +62,9 @@ tools/perf-check.sh [--seconds 15] [--spawns 60]   # sample agent/shim/quickshel
 The widget has its own lightweight validation (no framework):
 
 ```bash
-omarchy plugin validate .                       # in the repo root
-qmllint Panel.qml Client.js Formats.js         # syntax/type check the QML + JS
+omarchy plugin validate .                       # in the repo root — manifest only
+qmllint Panel.qml Client.js Formats.js         # syntax check only (no member resolution)
+tools/qml-check.sh                             # the gate that catches the Color. trap
 ```
 
 Formats.js / probe-FSM harnesses are recreated ad hoc under `/tmp/opencode/` when
@@ -146,6 +150,23 @@ shell.toml` machine overlay) and replies without ever invoking yt-dlp.
 
 ## Gotchas
 
+- **`Color` must always be written `Commons.Color`** in QML (both files carry
+  `import qs.Commons` *and* `import qs.Commons as Commons` for exactly this).
+  Qt 6.12 — Omarchy 4.5 / 4.6+ — registers a `QtQuick.Color` value type
+  (`QQuickColor`, exported `QtQuick/Color 6.12`), and because `import QtQuick`
+  is unqualified it shadows the `qs.Commons` `Color` singleton. A bare
+  `Color.accent` then resolves against the QtQuick type and fails
+  (`undefined`/ambiguous), which breaks the whole widget and the OSD. `Util`,
+  `Style` and `Border` have no QtQuick counterpart and stay unqualified (the
+  stock `plugins/osd/Osd.qml` this panel derives from already carries the same
+  double import, and upstream has zero bare `Color.`).
+  **Neither documented validator catches this**: `omarchy plugin validate`
+  reads only `manifest.json` (it never opens QML), and `qmllint` is
+  syntax-only here — it resolves no members through `qs.Commons`, so a bare
+  `Color.`, a bogus `Commons.Color.x`, and a bogus `root.x` all pass while only
+  a real syntax error fails. `tools/qml-check.sh` is the gate that does catch
+  it (plus the inverse mistake: `Commons.Color` without the alias import);
+  run it with the other checks in Commands.
 - **Never edit `extension/app/manifest.json`** — it is static and committed; its
   SPKI `key` pins the extension id (`sha256(spki)` → first 16 bytes hex-mapped
   `0-f→a-p`, derived identically inside `install.sh`). No private key exists.

@@ -240,8 +240,9 @@ shell.
 There is no test or lint infrastructure to run. Validation:
 
 ```bash
-omarchy plugin validate .                                  # plugin manifest and QML
-qmllint -I /usr/share/omarchy/shell Panel.qml Osd.qml
+omarchy plugin validate .                                  # manifest only — does not read QML
+qmllint -I /usr/share/omarchy/shell Panel.qml Osd.qml      # syntax only — no member resolution
+tools/qml-check.sh                                         # QML gate: bare Color., alias import
 python3 -m py_compile host/video-downloader-ultra-host
 uv run --directory tools python make-icons.py              # regenerate icons
 tools/perf-check.sh [--seconds 15] [--spawns 60]           # sample agent/shim RSS+CPU

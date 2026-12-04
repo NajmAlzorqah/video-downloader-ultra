@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Client.js" as Client
 import "Formats.js" as Formats
@@ -404,7 +405,7 @@ Panel {
   readonly property real maybeBarPct: root.setupNeeded ? 100 : root.barPct
   readonly property string maybeBarLabel: root.setupNeeded ? "!" : root.barLabel
   readonly property color maybeFill:
-    root.setupNeeded ? Color.urgent : (root.activePaused ? Qt.darker(Color.accent, 1.4) : Color.accent)
+    root.setupNeeded ? Commons.Color.urgent : (root.activePaused ? Qt.darker(Commons.Color.accent, 1.4) : Commons.Color.accent)
 
   // --- label readability over the fill --------------------------------
 
@@ -425,13 +426,13 @@ Panel {
   // Pick whichever theme base color contrasts best against the accent fill
   // (foreground over a dark accent, background over a light one).
   readonly property color accentText:
-    root.contrastRatio(Color.accent, Color.foreground) >=
-    root.contrastRatio(Color.accent, Color.background)
-      ? Color.foreground : Color.background
+    root.contrastRatio(Commons.Color.accent, Commons.Color.foreground) >=
+    root.contrastRatio(Commons.Color.accent, Commons.Color.background)
+      ? Commons.Color.foreground : Commons.Color.background
 
   // The label is rendered as two clipped copies (see the button): the copy
   // over the filled region uses `accentText`, the copy over the dark track
-  // keeps `Color.popups.text`. Clipping the two against the fill rect makes
+  // keeps `Commons.Color.popups.text`. Clipping the two against the fill rect makes
   // every glyph readable no matter how the fill sits under the text —
   // a single whole-string color flip (the earlier attempt) left the half of
   // the label still over the track unreadable the moment it straddled.
@@ -614,7 +615,7 @@ Panel {
       anchors.fill: parent
       anchors.margins: Math.round(Style.space(3))
       radius: Math.min(height / 2, Style.cornerRadius)
-      color: Qt.darker(Color.popups.text, 2.4)
+      color: Qt.darker(Commons.Color.popups.text, 2.4)
     }
     Rectangle {
       z: 1
@@ -652,7 +653,7 @@ Panel {
 
     // Two clipped copies of `barText` geometry: the part over the accent fill
     // uses a fill-contrasting color, the part over the dark track keeps
-    // Color.popups.text. Both are centered like the single label; each clip
+    // Commons.Color.popups.text. Both are centered like the single label; each clip
     // reveals only its half of the text, so a glyph straddling the boundary
     // still shows each of its pixels in the color that contrasts with the
     // surface underneath.
@@ -707,7 +708,7 @@ Panel {
         font.bold: barText.font.bold
         textFormat: Text.PlainText
         text: root.maybeBarLabel
-        color: Color.popups.text
+        color: Commons.Color.popups.text
       }
       Behavior on width {
         enabled: !button.vertical
@@ -754,14 +755,14 @@ Panel {
         font.bold: true
         textFormat: Text.PlainText
         text: "Video Downloader Ultra"
-        color: Color.popups.text
+        color: Commons.Color.popups.text
       }
       Text {
         font.family: Style.font.family
         font.pixelSize: Style.font.caption
         textFormat: Text.PlainText
         text: root.statusText
-        color: root.hostOnline ? Qt.darker(Color.popups.text, 1.5) : Color.urgent
+        color: root.hostOnline ? Qt.darker(Commons.Color.popups.text, 1.5) : Commons.Color.urgent
       }
       // Update-drift warning: an Omarchy update that breaks the progress OSD or
       // the shell deps shows up here instead of failing silently.
@@ -772,7 +773,7 @@ Panel {
         textFormat: Text.PlainText
         wrapMode: Text.WordWrap
         text: root.osdWarn
-        color: Qt.darker(Color.popups.text, 1.5)
+        color: Qt.darker(Commons.Color.popups.text, 1.5)
         visible: root.osdWarn !== ""
       }
 
@@ -786,7 +787,7 @@ Panel {
         Rectangle {
           width: parent.width
           height: 1
-          color: Qt.darker(Color.popups.text, 2.2)
+          color: Qt.darker(Commons.Color.popups.text, 2.2)
         }
         Item { width: parent.width; implicitHeight: Style.space(2) }
 
@@ -797,7 +798,7 @@ Panel {
           font.bold: true
           textFormat: Text.PlainText
           text: root.setupRunning ? "Installing browser extension…" : "Browser extension not installed"
-          color: Color.popups.text
+          color: Commons.Color.popups.text
         }
         Text {
           width: parent.width
@@ -810,7 +811,7 @@ Panel {
             : "This widget watches the shared download queue; the Video Downloader Ultra " +
               "browser extension (and its yt-dlp native host) drives it. Install the " +
               "extension + host now, then restart the installed browsers so they load it."
-          color: Qt.darker(Color.popups.text, 1.5)
+          color: Qt.darker(Commons.Color.popups.text, 1.5)
         }
         Button {
           id: setupBtn
@@ -818,7 +819,7 @@ Panel {
           text: root.setupRunning ? "Installing…"
             : (root.setupExitCode === 0 && root.setupLog !== "" ? "Re-run install" : "Install browser extension")
           enabled: !root.setupRunning
-          foreground: Color.popups.text
+          foreground: Commons.Color.popups.text
           fontFamily: Style.font.family
           tooltipText: "Runs: " + root.setupScript
           bordered: true
@@ -832,7 +833,7 @@ Panel {
           wrapMode: Text.Wrap
           visible: root.setupLog !== ""
           text: root.setupLog
-          color: Qt.darker(Color.popups.text, 1.5)
+          color: Qt.darker(Commons.Color.popups.text, 1.5)
         }
         Text {
           width: parent.width
@@ -844,7 +845,7 @@ Panel {
           visible: root.installed
           text: "Done. Restart the browsers to load the extension." +
             (root.installedProfiles.length ? "\nConfigured browsers:\n" + root.installedProfiles.join(" · ") : "")
-          color: Color.popups.text
+          color: Commons.Color.popups.text
         }
       }
 
@@ -860,7 +861,7 @@ Panel {
         Rectangle {
           width: parent.width
           height: 1
-          color: Qt.darker(Color.popups.text, 2.2)
+          color: Qt.darker(Commons.Color.popups.text, 2.2)
         }
         Item { width: parent.width; implicitHeight: Style.space(2) }
 
@@ -873,7 +874,7 @@ Panel {
           wrapMode: Text.Wrap
           elide: Text.ElideRight
           text: root.activeItem ? ((root.activeItem.selection && root.activeItem.selection.title) || root.activeItem.url || "Downloading") : ""
-          color: Color.popups.text
+          color: Commons.Color.popups.text
         }
 
         // Bar + pct, mirroring the popup progress row. Height 6px, rounded.
@@ -884,12 +885,12 @@ Panel {
             width: parent.parent.width - pctLabel.implicitWidth - parent.spacing
             height: 6
             radius: 3
-            color: Qt.darker(Color.popups.text, 2.4)
+            color: Qt.darker(Commons.Color.popups.text, 2.4)
             Rectangle {
               width: parent.width * Math.max(0, Math.min(100, root.progressActive ? root.progressActive.pct || 0 : 0)) / 100
               height: parent.height
               radius: parent.radius
-              color: Color.accent
+              color: Commons.Color.accent
             }
           }
           Text {
@@ -900,7 +901,7 @@ Panel {
             textFormat: Text.PlainText
             text: (root.progressActive && root.progressActive.pct != null)
               ? Math.round(root.progressActive.pct) + "%" : ""
-            color: Color.popups.text
+            color: Commons.Color.popups.text
           }
         }
 
@@ -919,7 +920,7 @@ Panel {
             }
             return d != null ? Formats.fmtBytes(d) + " downloaded" : ""
           }
-          color: Qt.darker(Color.popups.text, 1.5)
+          color: Qt.darker(Commons.Color.popups.text, 1.5)
         }
         Text {
           width: parent.width
@@ -938,7 +939,7 @@ Panel {
             if (p.eta) parts.push(p.eta + " left")
             return parts.join(" · ")
           }
-          color: Qt.darker(Color.popups.text, 1.5)
+          color: Qt.darker(Commons.Color.popups.text, 1.5)
         }
 
         // Control row: cancel the active download, or pause/resume it.
@@ -950,7 +951,7 @@ Panel {
             id: cancelBtn
             width: parent.width / 2 - parent.spacing / 2
             text: "Cancel"
-            foreground: Color.urgent
+            foreground: Commons.Color.urgent
             fontFamily: Style.font.family
             tooltipText: "Cancel the current download"
             bordered: true
@@ -960,7 +961,7 @@ Panel {
             id: pauseBtn
             width: parent.width / 2 - parent.spacing / 2
             text: root.activePaused ? "Resume" : "Pause"
-            foreground: Color.popups.text
+            foreground: Commons.Color.popups.text
             fontFamily: Style.font.family
             tooltipText: root.activePaused ? "Resume the download" : "Pause the download"
             bordered: true
@@ -979,7 +980,7 @@ Panel {
         Rectangle {
           width: parent.width
           height: 1
-          color: Qt.darker(Color.popups.text, 2.2)
+          color: Qt.darker(Commons.Color.popups.text, 2.2)
         }
         Item { width: parent.width; implicitHeight: Style.space(2) }
 
@@ -990,7 +991,7 @@ Panel {
           font.bold: true
           textFormat: Text.PlainText
           text: "Queue (" + root.waitingItems.length + " waiting)"
-          color: Qt.darker(Color.popups.text, 1.5)
+          color: Qt.darker(Commons.Color.popups.text, 1.5)
         }
 
         // One row per waiting item: position, title + summary, move/remove.
@@ -1002,7 +1003,7 @@ Panel {
             width: parent.parent.width
             implicitHeight: Math.max(Style.space(28), queueTitle.implicitHeight + queueOpts.implicitHeight + Style.space(8))
             radius: Style.cornerRadius
-            color: Qt.darker(Color.popups.text, 3.3)
+            color: Qt.darker(Commons.Color.popups.text, 3.3)
 
             Row {
               anchors.fill: parent
@@ -1017,7 +1018,7 @@ Panel {
                 font.bold: true
                 textFormat: Text.PlainText
                 text: String(index + 1)
-                color: Qt.darker(Color.popups.text, 1.8)
+                color: Qt.darker(Commons.Color.popups.text, 1.8)
                 anchors.verticalCenter: parent.verticalCenter
               }
 
@@ -1037,7 +1038,7 @@ Panel {
                     var sel = modelData.selection
                     return (sel && sel.title) || modelData.url || "queued"
                   }
-                  color: Color.popups.text
+                  color: Commons.Color.popups.text
                 }
                 Text {
                   id: queueOpts
@@ -1047,7 +1048,7 @@ Panel {
                   textFormat: Text.PlainText
                   elide: Text.ElideRight
                   text: Formats.summarizeSelection(modelData.selection) || "queued"
-                  color: Qt.darker(Color.popups.text, 1.5)
+                  color: Qt.darker(Commons.Color.popups.text, 1.5)
                 }
               }
 
@@ -1060,7 +1061,7 @@ Panel {
                   text: "\u2191"
                   enabled: index > 0
                   tooltipText: "Move earlier"
-                  foreground: Qt.darker(Color.popups.text, 1.5)
+                  foreground: Qt.darker(Commons.Color.popups.text, 1.5)
                   horizontalPadding: Style.space(6)
                   verticalPadding: Style.space(3)
                   onClicked: root.moveWaiting(modelData.id, index - 1)
@@ -1069,7 +1070,7 @@ Panel {
                   text: "\u2193"
                   enabled: index < root.waitingItems.length - 1
                   tooltipText: "Move later"
-                  foreground: Qt.darker(Color.popups.text, 1.5)
+                  foreground: Qt.darker(Commons.Color.popups.text, 1.5)
                   horizontalPadding: Style.space(6)
                   verticalPadding: Style.space(3)
                   onClicked: root.moveWaiting(modelData.id, index + 1)
@@ -1077,7 +1078,7 @@ Panel {
                 Button {
                   text: "\u2715"
                   tooltipText: "Remove from queue"
-                  foreground: Color.urgent
+                  foreground: Commons.Color.urgent
                   horizontalPadding: Style.space(6)
                   verticalPadding: Style.space(3)
                   onClicked: root.removeWaiting(modelData.id)
@@ -1102,7 +1103,7 @@ Panel {
           wrapMode: Text.Wrap
           visible: root.jobWarn !== ""
           text: root.jobWarn
-          color: Qt.darker(Color.popups.text, 1.5)
+          color: Qt.darker(Commons.Color.popups.text, 1.5)
         }
         Text {
           width: parent.width
@@ -1113,7 +1114,7 @@ Panel {
           wrapMode: Text.Wrap
           visible: root.jobMessage !== ""
           text: root.jobMessage
-          color: root.jobLevel === "error" ? Color.urgent : Color.popups.text
+          color: root.jobLevel === "error" ? Commons.Color.urgent : Commons.Color.popups.text
         }
       }
     }
